@@ -17,6 +17,11 @@
 \usepackage{lmodern}
 \usepackage{modeltex-pertcpm}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-pertcpm.dtx}
 \end{document}
@@ -94,7 +99,7 @@
 % \end{description}
 %
 % \subsection{AON/PDM example}
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
 %   \Milestone[at={(0,0)}]{S}{Start}{}
 %   \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
@@ -103,7 +108,7 @@
 %   \PertDepends[type=SS,lag=2]{A}{C}{}
 %   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
 % \end{pertnet}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % \begin{center}
 % \begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
 %   \Milestone[at={(0,0)}]{S}{Start}{}
@@ -146,7 +151,7 @@
 % \texttt{critical fill=}\meta{color}, \texttt{event style=split\textbar simple} (default \texttt{split}).
 %
 % \subsection{AOA example}
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{pertaoa}
 %   \PertEvent[at={(0,0)}]{1}{}
 %   \PertEvent[at={(3.4,1.5)}]{2}{}
@@ -158,7 +163,7 @@
 %   \PertArrow[label pos=ne]{2}{4}{C}{3}
 %   \PertArrow[label pos=se]{3}{4}{D}{6}
 % \end{pertaoa}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % \begin{center}
 % \begin{pertaoa}
 %   \PertEvent[at={(0,0)}]{1}{}
@@ -195,15 +200,15 @@
 % \iffalse
 %<*package>
 % \fi
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-pertcpm}[2026/12/19 v0.2.0 PERT/CPM network diagrams with TikZ]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{calc,shapes.geometric}
 \modeltexDefaultRoute{straight}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Internal state and key definitions}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newcount\pc@a \newcount\pc@b \newcount\pc@c \newcount\pc@iter
 \newcount\pc@ecnt \newcount\pc@acnt
 \newif\ifpc@innet \pc@innetfalse
@@ -233,9 +238,9 @@
       \expandafter\def\expandafter#1\expandafter{#1,#2=#3}%
     \fi
   \fi}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Environment keys for \texttt{pertnet} and \texttt{pertaoa}.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \pgfqkeys{/pertnet}{%
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
@@ -244,9 +249,9 @@
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
   event style/.store in=\pc@evstyle}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Keys for AON nodes (\cs{PertActivity}, \cs{Milestone}) and dependencies (\cs{PertDepends}).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@at{(0,0)}\def\pc@col{}\def\pc@rest{}
 \def\pc@nboxstyle{}\def\pc@showtime{true}\def\pc@timepos{below}
 \pgfqkeys{/pertnet/act}{%
@@ -278,9 +283,9 @@
   style/.store in=\pc@dstyle,
   .unknown/.code={\pc@appendkey\pc@dstyle{\pgfkeyscurrentname}{#1}}}
 \modeltexLabelInstall{/pertnet/dep}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Keys for AOA events (\cs{PertEvent}) and arrows (\cs{PertArrow}, \cs{PertDummy}).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@evEov{}\def\pc@evLov{}\def\pc@evstov{}
 \pgfqkeys{/pertaoa/ev}{%
   at/.store in=\pc@at,
@@ -300,10 +305,10 @@
   label/.store in=\pc@alabel,
   .unknown/.code={\pc@appendkey\pc@astyle{\pgfkeyscurrentname}{#1}}}
 \modeltexLabelInstall{/pertaoa/arr}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{The TikZ language}
 % Cell values for \texttt{pert box} / \texttt{pert box 6} and \texttt{pert event}.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@vES{}\def\pc@vD{}\def\pc@vEF{}\def\pc@vLS{}\def\pc@vSL{}\def\pc@vLF{}
 \newcommand\PertBoxValues[6]{%
   \def\pc@vES{#1}\def\pc@vD{#2}\def\pc@vEF{#3}%
@@ -357,11 +362,11 @@
   pert arrow/.style={modeltex link},
   pert dummy/.style={modeltex link,dashed},
   pert arrow critical/.style={modeltex link,draw=\pc@colour,color=\pc@colour,line width=1.15pt}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{AON/PDM engine (\texttt{pertnet})}
 % Predecessor specification parser: splits \meta{id}\texttt{:}\meta{type}\meta{lag} into
 % \cs{pc@pid}, \cs{pc@ptype}, \cs{pc@plag}.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@splitcolon#1:#2\@nil{%
   \def\pc@pid{#1}%
   \def\pc@pspec{#2}}
@@ -390,9 +395,9 @@
   \modeltexSet{etxt@\pc@eid}{\unexpanded{#6}}%
   \modeltexSet{eauto@\pc@eid}{#7}%
   \xdef\pc@edges{\pc@edges\pc@eid,}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Environment and declaration macros.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newenvironment{pertnet}[1][]{%
   \begingroup
   \pc@innettrue
@@ -414,10 +419,10 @@
   \xdef\pc@ids{\pc@ids#2,}\xdef\pc@rev{#2,\pc@rev}}
 \newcommand\PertActivity[5][]{\pc@recnode{act}{#2}{#1}{#3}{#4}{#5}}
 \newcommand\Milestone[4][]{\pc@recnode{mil}{#2}{#1}{#3}{0}{#4}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \cs{PertDepends} inside \texttt{pertnet} overrides a matching automatic predecessor edge
 % or adds a new PDM dependency edge; outside \texttt{pertnet} it draws immediately.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@findauto#1#2{%
   \def\pc@found{}%
   \@for\pc@e:=\pc@edges\do{\ifx\pc@e\@empty\else
@@ -456,9 +461,9 @@
   \else
     \modeltexLink[#1]{#2.east}{#3.west}{#4}%
   \fi}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Forward and backward passes over all nodes and PDM edges.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@t@FS{FS}\def\pc@t@SS{SS}\def\pc@t@FF{FF}\def\pc@t@SF{SF}
 \def\pc@forward{%
   \pc@a=0\relax
@@ -539,9 +544,9 @@
     \modeltexSet{sl@\pc@y}{\the\pc@b}%
   \fi}}
 \def\pc@iscrit#1{\ifnum\modeltexGet{sl@#1}=0 1\else0\fi}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Rendering AON nodes and PDM dependency brackets.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\pc@m@act{act}\def\pc@bs@six{6cell}\def\pc@yes{true}\def\pc@tp@top{top}\def\pc@tp@above{above}
 \def\pc@edgetight#1#2#3#4{%
   \pc@tightfalse
@@ -729,9 +734,9 @@
     \fi
   \fi\fi
   \pc@do}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{AOA engine (\texttt{pertaoa})}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newenvironment{pertaoa}[1][]{%
   \begingroup
   \pc@inaoatrue
@@ -873,7 +878,7 @@
     \pc@do
     \endgroup
   \fi}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
