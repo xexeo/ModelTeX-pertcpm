@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><title>pertcpm-magic</title><rect x="2" y="2" width="60" height="60" rx="12" fill="#fff" stroke="#1B2540" stroke-width="2"/><g stroke="#1B2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m15 38 17-19 17 19" stroke="#D35400" stroke-width="4"/><path d="M15 44h34" stroke-dasharray="2 5"/><g fill="#FFE2C9"><rect x="8" y="34" width="14" height="12" rx="2.5"/><rect x="25" y="13" width="14" height="12" rx="2.5"/><rect x="42" y="34" width="14" height="12" rx="2.5"/></g></g><path fill="#E08A2E" d="M53 6q1.4 5.6 7 7-5.6 1.4-7 7-1.4-5.6-7-7 5.6-1.4 7-7Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+  <title>ModelTeX-pertcpm</title>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#FFFFFF" stroke="#1B2540" stroke-width="2.6"/>
+
+    <g stroke="#1B2540" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M20 28l9-8M41 20l5 8" stroke="#94A3B8" stroke-width="2"/>
+      <path d="M20 36l9 8h12l5-8" stroke="#D35400" stroke-width="3"/>
+      <rect x="8" y="26" width="12" height="12" rx="2" fill="#FDF0E6" stroke="#D35400"/>
+      <rect x="29" y="13" width="12" height="11" rx="2" fill="#F8FAFC" stroke="#64748B"/>
+      <rect x="29" y="39" width="12" height="11" rx="2" fill="#FDF0E6" stroke="#D35400"/>
+      <rect x="45" y="26" width="12" height="12" rx="2" fill="#FDF0E6" stroke="#D35400"/>
+    </g>
+  <path fill="#E08A2E" d="M53.5 5.5q1.1 4.2 5.3 5.3-4.2 1.1-5.3 5.3-1.1-4.2-5.3-5.3 4.2-1.1 5.3-5.3Z"/>
+</svg>
