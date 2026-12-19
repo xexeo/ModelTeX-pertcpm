@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>pertcpm-magic — PERT/CPM Network Diagrams for LaTeX & TikZ</title>
-  <meta name="description" content="PERT and CPM project scheduling network diagrams for LaTeX and TikZ, with customizable activity boxes and critical path highlighting.">
+  <title>modeltex-pertcpm — PERT/CPM Network Diagrams for LaTeX &amp; TikZ</title>
+  <meta name="description" content="PERT and CPM project scheduling network diagrams for LaTeX and TikZ: AON/PDM boxes, milestones, FS/SS/FF/SF lag dependencies, AOA event networks, and automatic critical path highlighting.">
   <meta name="author" content="Geraldo Xexéo">
-  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/pertcpm-magic/">
-  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/pertcpm-magic/pt/">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-pertcpm/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="mtx-tag">Diagrams for LaTeX &amp; TikZ</span><span class="mtx-links" aria-label="All packages"><a href="https://xexeo.github.io/ModelTeX-bpmn/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/">ArchiMate</a></span></div></div>
   <header class="site-header">
     <div class="wrap nav">
       <a class="nav-brand" href="./">
-        <img src="favicon.svg" alt="pertcpm-magic icon">
-        <span>pertcpm<span class="suffix">-magic</span></span>
+        <img src="favicon.svg" alt="modeltex-pertcpm icon">
+        <span>ModelTeX<span class="suffix">-pertcpm</span></span>
       </a>
       <nav class="nav-links">
         <a href="#overview">Overview</a>
+        <a href="#examples">Examples</a>
         <a href="#languages">Languages</a>
         <a href="#install">Install</a>
         <a href="#family">Family</a>
-        <a class="nav-hub" href="https://xexeo.github.io/modeltex/">ModelTeX</a>
-        <a href="https://github.com/xexeo/pertcpm-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        <a href="https://github.com/xexeo/ModelTeX-pertcpm" rel="noopener" target="_blank">GitHub ↗</a>
         <span class="lang-switch" aria-label="Language">
-          <a href="./" aria-current="page">EN</a>
-          <a href="pt/">PT-BR</a>
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
         </span>
       </nav>
     </div>
@@ -37,18 +39,19 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-logo-wrap">
-          <img class="hero-logo" src="logo.png" alt="pertcpm-magic logo">
+          <img class="hero-logo" src="logo.png" alt="modeltex-pertcpm logo">
         </div>
         <div class="badges">
-          <span class="badge wip">Work in Progress</span>
+          <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
         <h1>PERT/CPM network diagrams for LaTeX, drawn with TikZ</h1>
-        <p class="lead">Draw project scheduling networks with customizable activity-on-node boxes, early/late dates, float values and automatic visual emphasis for the critical path.</p>
+        <p class="lead">Draw AON/PDM and Activity-on-Arrow (AOA) project scheduling networks with automatic forward/backward passes, early/late dates, total slack, milestones, lag dependencies and critical path highlighting.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/pertcpm-magic" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/modeltex/">ModelTeX Catalog ↗</a>
+          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-pertcpm" rel="noopener" target="_blank">Source on GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
         </div>
       </div>
     </section>
@@ -56,77 +59,129 @@
     <section class="alt" id="overview">
       <div class="wrap">
         <h2 class="sec-title">What it is</h2>
-        <p class="sec-sub">Part of the ModelTeX family, built on base-magic for clean dependency arrows and arrow-label positioning.</p>
+        <p class="sec-sub">Part of the ModelTeX family, built on <code>modeltex-base</code> for shared arrow routing and label positioning.</p>
         <div class="cards-3">
           <article class="card">
-            <span class="pill-tag">Activity Boxes</span>
-            <h3>User-defined layouts</h3>
-            <p>Ready-made defaults for ES/EF/LS/LF/Duration/Slack grids, plus custom activity box templates.</p>
+            <span class="pill-tag">AON / PDM</span>
+            <h3>Activity boxes &amp; lags</h3>
+            <p>Classic 7-cell (ES/Dur/EF, LS/Slack/LF) and 6-cell CPM boxes inside <code>pertnet</code>, with <code>FS</code>, <code>SS</code>, <code>FF</code>, and <code>SF</code> dependencies plus integer lags.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">AOA PERT</span>
+            <h3>Events &amp; dummy arrows</h3>
+            <p>Classical <code>pertaoa</code> networks with 3-compartment event circles (ID, earliest $E_i$, latest $L_i$), activity durations, and dashed <code>\PertDummy</code> arrows.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Critical Path</span>
-            <h3>Clear visual emphasis</h3>
-            <p>Highlight zero-slack activities and critical precedence edges with consistent, print-friendly styling.</p>
-          </article>
-          <article class="card">
-            <span class="pill-tag">Dependencies</span>
-            <h3>Flexible precedence arrows</h3>
-            <p>Uses <code>base-magic</code> routing (straight, curved, orthogonal) and label positioning keys for lag and lead annotations.</p>
+            <h3>Milestones &amp; emphasis</h3>
+            <p>Zero-duration <code>\Milestone</code> diamonds and automatic zero-slack critical path calculation with customizable <code>critical color</code> and <code>critical fill</code>.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="languages">
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Examples</h2>
+        <p class="sec-sub">Rendered directly from the standalone LaTeX sources in <code>examples/</code>.</p>
+
+        <h3>AON / PDM software project network</h3>
+        <pre><code>\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \PertActivity[at={(0,0)}]{A}{Requirements}{4}{}
+  \PertActivity[at={(4.7,1.55)}]{B}{Architecture}{5}{A}
+  \PertActivity[at={(4.7,-1.55)}]{C}{UI Prototype}{3}{A}
+  \PertActivity[at={(9.4,1.55)}]{D}{Backend API}{7}{B}
+  \PertActivity[at={(9.4,-1.55)}]{E}{Frontend App}{5}{B,C}
+  \PertActivity[at={(14.1,0)}]{F}{Integration}{4}{D,E}
+  \PertActivity[at={(18.8,0)}]{G}{Deployment}{2}{F}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-aon.png" alt="AON/PDM software project network with ES/EF/LS/LF/slack and critical path"></div>
+
+        <h3 style="margin-top:32px;">Classic PERT Activity-on-Arrow network</h3>
+        <pre><code>\begin{pertaoa}[critical color=red!65!orange!90!black,critical fill=orange!8]
+  \PertEvent[at={(0,0)}]{1}{}
+  \PertEvent[at={(3.8,2.0)}]{2}{}
+  \PertEvent[at={(3.8,-2.0)}]{3}{}
+  \PertEvent[at={(8.0,2.0)}]{4}{}
+  \PertEvent[at={(8.0,-2.0)}]{5}{}
+  \PertEvent[at={(11.8,0)}]{6}{}
+
+  \PertArrow[label pos=nw]{1}{2}{A}{4}
+  \PertArrow[label pos=sw]{1}{3}{B}{5}
+  \PertDummy[label=\textit{dummy},label pos=e]{2}{3}
+  \PertArrow[label pos=n]{2}{4}{C}{6}
+  \PertArrow[label pos=s]{3}{5}{D}{6}
+  \PertArrow[label pos=ne]{4}{6}{E}{3}
+  \PertArrow[label pos=se]{5}{6}{F}{4}
+\end{pertaoa}</code></pre>
+        <div class="fig"><img src="ex-aoa.png" alt="Classic PERT Activity-on-Arrow network with numbered events, durations, dummy activity, and critical path"></div>
+
+        <h3 style="margin-top:32px;">Schedule network with milestones and PDM lags</h3>
+        <pre><code>\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \Milestone[at={(0,0)}]{M0}{Kickoff}{}
+  \PertActivity[at={(4.1,1.65)}]{A}{Design}{6}{M0}
+  \PertActivity[at={(9.2,1.65)}]{B}{Backend}{8}{}
+  \PertActivity[at={(4.1,-1.65)}]{C}{Docs}{5}{M0}
+  \PertActivity[at={(9.2,-1.65)}]{D}{QA Sign-off}{4}{C}
+  \Milestone[at={(14.2,0)}]{M1}{Release}{D}
+
+  \PertDepends[type=SS,lag=3,offset=5mm]{A}{B}{}
+  \PertDepends[type=FF,lag=2,offset=5.5mm]{B}{D}{}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-milestones.png" alt="Project schedule network with milestones, SS and FF lags, and critical path"></div>
+      </div>
+    </section>
+
+    <section class="alt" id="languages">
       <div class="wrap">
         <h2 class="sec-title">Two-language architecture</h2>
-        <p class="sec-sub">Write concise activity and dependency declarations in the easy language, or customize every cell and edge using the underlying TikZ styles.</p>
+        <p class="sec-sub">Write concise activity, milestone, and event declarations in the easy language (<code>pertnet</code>, <code>pertaoa</code>), or use the underlying TikZ styles (<code>pert box</code>, <code>pert box 6</code>, <code>pert milestone</code>, <code>pert event</code>, <code>pert critical</code>, <code>pert dummy</code>) directly.</p>
         <div class="cards-2">
           <article class="card">
             <span class="pill-tag">Layer 1</span>
             <h3>Easy language</h3>
-            <p>Short, declarative commands designed for natural reading in papers, books and slides, with clean layout and sensible defaults.</p>
+            <p>Declarative <code>pertnet</code> and <code>pertaoa</code> environments automatically compute forward/backward passes, total slack, and critical path edges.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Layer 2</span>
             <h3>TikZ language</h3>
-            <p>Modular TikZ styles, shapes and macros on which the easy language is built — letting you mix raw TikZ freely whenever a diagram needs fine control.</p>
+            <p>Populated with <code>\PertBoxValues</code> and <code>\PertEventValues</code>, every node and arrow style works inside any plain <code>tikzpicture</code> for full layout control.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="install">
+    <section id="install">
       <div class="wrap">
-        <h2 class="sec-title">Install & source</h2>
-        <p class="sec-sub">Everything comes from one literate source, <code>pertcpm-magic.dtx</code>. Run <code>latex pertcpm-magic.ins</code> to generate <code>pertcpm-magic.sty</code>, and <code>lualatex pertcpm-magic.dtx</code> to typeset the manual. Requires <code>base-magic</code>. License: LPPL 1.3c.</p>
-        <pre><code>latex pertcpm-magic.ins
-lualatex pertcpm-magic.dtx</code></pre>
+        <h2 class="sec-title">Install &amp; source</h2>
+        <p class="sec-sub">Everything comes from one literate source, <code>modeltex-pertcpm.dtx</code>. Run <code>latex modeltex-pertcpm.ins</code> to generate <code>modeltex-pertcpm.sty</code>, and <code>lualatex modeltex-pertcpm.dtx</code> to typeset the manual. Requires <code>modeltex-base</code>. License: LPPL 1.3c.</p>
+        <pre><code>latex modeltex-pertcpm.ins
+lualatex modeltex-pertcpm.dtx</code></pre>
       </div>
     </section>
 
-    <section id="family">
+    <section class="alt" id="family">
       <div class="wrap">
         <h2 class="sec-title">The ModelTeX family</h2>
-        <p class="sec-sub">All packages share the same visual design language and the common <code>base-magic</code> core.</p>
+        <p class="sec-sub">All packages share the same visual design language and the common <code>modeltex-base</code> core.</p>
         <div class="family-pills">
-          <a class="family-pill hub" href="https://xexeo.github.io/modeltex/">ModelTeX</a>
-          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
-          <a class="family-pill" href="https://xexeo.github.io/base-magic/">base-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/er-magic/">er-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/">dfd-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/idef-magic/">idef-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/aris-magic/">aris-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/">organograma-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/">archmate-magic</a>
+          <a class="family-pill hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-uml/">modeltex-uml</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bpmn/">modeltex-bpmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-base/">modeltex-base</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-er/">modeltex-er</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dfd/">modeltex-dfd</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-idef/">modeltex-idef</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-aris/">modeltex-aris</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-organogram/">modeltex-organogram</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-archimate/">modeltex-archimate</a>
         </div>
       </div>
     </section>
   </main>
 
   <div class="ai-note">
-    <div class="wrap">By Geraldo Xexéo (PESC/COPPE/UFRJ). Declaration of AI use: package scaffold written by Claude Sonnet 5.5 through Claude Code (2026-12-19); bilingual web page redesigned with AI assistance; human review pending.</div>
+    <div class="wrap">By Geraldo Xexéo, Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro. Declaration of AI use: package and bilingual documentation developed with AI assistance; human review pending.</div>
   </div>
 
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>
