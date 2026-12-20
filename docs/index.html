@@ -12,45 +12,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="nav-brand" href="./">
-        <img src="favicon.svg" alt="modeltex-pertcpm icon">
-        <span>ModelTeX<span class="suffix">-pertcpm</span></span>
-      </a>
-      <nav class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#examples">Examples</a>
-        <a href="#languages">Languages</a>
-        <a href="#install">Install</a>
-        <a href="#modeltex-family-prefooter">Family</a>
-        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
-        <a href="https://github.com/xexeo/ModelTeX-pertcpm" rel="noopener" target="_blank">GitHub ↗</a>
-        <span class="lang-switch" aria-label="Language">
-          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
-          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
-        </span>
-      </nav>
-    </div>
-  </header>
-
   <main>
     <section class="hero">
       <div class="wrap">
+        <div class="hero-languages">
+          <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+        </div>
         <div class="hero-logo-wrap">
           <img class="hero-logo" src="logo.png" alt="modeltex-pertcpm logo">
+        </div>
+        <h1>PERT/CPM network diagrams for LaTeX, drawn with TikZ</h1>
+        <p class="lead">Draw AON/PDM and Activity-on-Arrow (AOA) project scheduling networks with automatic forward/backward passes, early/late dates, total slack, milestones, lag dependencies and critical path highlighting.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-pertcpm">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
         <div class="badges">
           <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
-        </div>
-        <h1>PERT/CPM network diagrams for LaTeX, drawn with TikZ</h1>
-        <p class="lead">Draw AON/PDM and Activity-on-Arrow (AOA) project scheduling networks with automatic forward/backward passes, early/late dates, total slack, milestones, lag dependencies and critical path highlighting.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-pertcpm" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
         </div>
       </div>
     </section>
@@ -170,6 +155,23 @@ lualatex modeltex-pertcpm.dtx</code></pre>
       </div>
     </section>
 
+    <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Load the package in the preamble. The example below uses <code>\Milestone</code>, <code>\PertActivity</code>, <code>\PertDepends</code>, <code>lag</code>.</p>
+        <pre><code>\usepackage{modeltex-pertcpm}
+
+\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}</code></pre>
+        <p><a href="manual.pdf">Full command list in the manual</a></p>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
