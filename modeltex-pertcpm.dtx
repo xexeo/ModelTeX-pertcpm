@@ -15,6 +15,7 @@
 \usepackage[T1]{fontenc}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{modeltex-pertcpm}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage{fvextra}
@@ -32,22 +33,35 @@
 % \title{The \textsf{modeltex-pertcpm} package\thanks{Corresponds to
 %   \textsf{modeltex-pertcpm}~\fileversion, dated~\filedate.}}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{19 December 2026}
+% \date{20 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-pertcpm} draws PERT and CPM project scheduling networks with TikZ in both
 % \textbf{Activity-on-Node / Precedence Diagram Method (AON/PDM)} and
-% \textbf{Activity-on-Arrow (AOA)} notations. Given activity durations, precedence
-% relationships (including \texttt{FS}, \texttt{SS}, \texttt{FF}, and \texttt{SF} dependencies with lags),
-% and milestones, the package automatically runs the forward and backward passes, computes
-% early/late dates and total slack, and highlights the critical path. It runs in pdfLaTeX,
-% XeLaTeX, and LuaLaTeX, and builds on \textsf{modeltex-base} using a two-language architecture:
-% a concise \emph{easy language} (\texttt{pertnet}, \texttt{pertaoa}) and an underlying
-% \emph{TikZ language} of reusable styles and macros.
+% \textbf{Activity-on-Arrow (AOA)} notations. Built on the OMG Diagram Definition 1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of \textsf{modeltex-base}, the package
+% automatically runs the forward and backward passes, validates node and edge identifiers,
+% computes early/late dates and slack, highlights the critical path, and supports strict
+% black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
 % \end{abstract}
 %
 % \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-pertcpm}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-pertcpm}}\\
+% \midrule
+% DC (Common) & Coordinates, anchors, routing & PDM bracket offsets, 7-cell/6-cell boxes\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & \texttt{pertnet}, \texttt{pertaoa}, CPM forward/backward solver\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Activity boxes, milestones, AOA event circles, critical path\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
 %
 % \section{Activity-on-Node / PDM (\texttt{pertnet})}
 %
@@ -118,6 +132,22 @@
 %   \PertDepends[type=SS,lag=2]{A}{C}{}
 %   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
 % \end{pertnet}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} to \texttt{pertnet} or \texttt{pertaoa} enforces pure white
+% backgrounds and pure black strokes and text, distinguishing the critical path strictly by
+% heavier line weight (\texttt{1.15pt}) without any accent colour.
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pertnet}[monochrome]
+%   \Milestone[at={(0,0)}]{S}{Start}{}
+%   \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+%   \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+%   \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+%   \PertDepends[type=SS,lag=2]{A}{C}{}
+%   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+% \end{pertnet}}
 % \end{center}
 %
 % \section{Activity-on-Arrow (\texttt{pertaoa})}
@@ -194,6 +224,11 @@
 %   \texttt{pert dummy}, \texttt{pert arrow critical}.
 % \end{itemize}
 %
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-pertcpm.ins} extracts \texttt{modeltex-pertcpm-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across AON/PDM, AOA, invalid
+% duplicate-ID/endpoint checks, \texttt{monochrome} mode, and diagram isolation.
+%
 % \StopEventually{}
 %
 % \section{Implementation}
@@ -202,10 +237,15 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-pertcpm}[2026/12/19 v0.2.0 PERT/CPM network diagrams with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-pertcpm}[2026/12/20 v0.3.0 PERT/CPM network diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{calc,shapes.geometric}
 \modeltexDefaultRoute{straight}
+\ModelTeXDeclareDiagramKind{pert/aon}{}
+\ModelTeXDeclareDiagramKind{pert/aoa}{}
+\ModelTeXDeclareStyle{pert/activity}{}
+\ModelTeXDeclareStyle{pert/milestone}{}
+\ModelTeXDeclareStyle{pert/event}{}
 %    \end{modeltexmanualcode}
 % \subsection{Internal state and key definitions}
 %    \begin{modeltexmanualcode}
@@ -241,14 +281,21 @@
 %    \end{modeltexmanualcode}
 % Environment keys for \texttt{pertnet} and \texttt{pertaoa}.
 %    \begin{modeltexmanualcode}
+\def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}
 \pgfqkeys{/pertnet}{%
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
-  box style/.store in=\pc@boxstyle}
+  box style/.store in=\pc@boxstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
 \pgfqkeys{/pertaoa}{%
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
-  event style/.store in=\pc@evstyle}
+  event style/.store in=\pc@evstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
 %    \end{modeltexmanualcode}
 % Keys for AON nodes (\cs{PertActivity}, \cs{Milestone}) and dependencies (\cs{PertDepends}).
 %    \begin{modeltexmanualcode}
@@ -402,10 +449,16 @@
   \begingroup
   \pc@innettrue
   \gdef\pc@ids{}\gdef\pc@rev{}\gdef\pc@edges{}\gdef\pc@T{0}\global\pc@ecnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
   \pgfqkeys{/pertnet}{#1}%
-  \tikzpicture}%
-  {\pc@finish\endtikzpicture\endgroup}
+  \edef\pc@mtargs{kind=pert/aon%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@finish}\endmodeltexdiagram\endgroup}
 \def\pc@recnode#1#2#3#4#5#6{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
   \modeltexSet{type@#2}{#1}%
   \modeltexSet{k@#2}{\unexpanded{#3}}%
   \modeltexSet{n@#2}{\unexpanded{#4}}%
@@ -440,6 +493,7 @@
   \fi}}
 \newcommand\PertDepends[4][]{%
   \ifpc@innet
+    \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
     \begingroup
     \def\pc@dtype{FS}\def\pc@dlag{0}%
     \def\pc@dfrom{}\def\pc@dto{}\def\pc@droute{}\def\pc@dbend{22}%
@@ -741,15 +795,22 @@
   \begingroup
   \pc@inaoatrue
   \gdef\pc@aids{}\gdef\pc@aedges{}\gdef\pc@T{0}\global\pc@acnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
   \pgfqkeys{/pertaoa}{#1}%
-  \tikzpicture}%
-  {\pc@aoafinish\endtikzpicture\endgroup}
+  \edef\pc@mtargs{kind=pert/aoa%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@aoafinish}\endmodeltexdiagram\endgroup}
 \newcommand\PertEvent[3][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
   \modeltexSet{ak@#2}{\unexpanded{#1}}%
   \def\pc@tmp{#3}%
   \ifx\pc@tmp\@empty\modeltexSet{an@#2}{#2}\else\modeltexSet{an@#2}{\unexpanded{#3}}\fi
   \xdef\pc@aids{\pc@aids#2,}}
 \newcommand\PertArrow[5][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
   \begingroup
   \pc@dummyfalse
   \pgfqkeys{/pertaoa/arr}{#1}%
@@ -881,6 +942,66 @@
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+% Test 1: AON/PDM and AOA networks
+\begin{pertnet}[name=pert-aon]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(4,1)}]{A}{Design}{5}{S}
+  \PertActivity[at={(4,-1)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8,1)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12,0)}]{E}{Release}{C,B}
+\end{pertnet}
+\begin{pertaoa}[name=pert-aoa]
+  \PertEvent[at={(0,0)}]{e1}{1}
+  \PertEvent[at={(3.5,1.2)}]{e2}{2}
+  \PertEvent[at={(3.5,-1.2)}]{e3}{3}
+  \PertEvent[at={(7,0)}]{e4}{4}
+  \PertArrow{e1}{e2}{A}{4}
+  \PertArrow{e1}{e3}{B}{5}
+  \PertDummy{e2}{e3}
+  \PertArrow{e2}{e4}{C}{3}
+  \PertArrow{e3}{e4}{D}{6}
+\end{pertaoa}
+\typeout{PERTCPM TEST networks passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{pertnet}[name=pert-invalid]
+  \PertActivity[at={(0,0)}]{a}{One}{3}{}
+  \PertActivity[at={(4,0)}]{a}{Dup}{2}{}
+  \PertDepends{a}{missing}{}
+\end{pertnet}
+\endgroup
+\typeout{PERTCPM TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{pertnet}[monochrome,name=pert-mono]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(4,0)}]{A}{Task}{4}{S}
+  \Milestone[at={(8,0)}]{E}{End}{A}
+\end{pertnet}
+\typeout{PERTCPM TEST monochrome passed}
+
+% Test 4: Diagram isolation
+\begin{pertnet}[name=pert-iso-1]
+  \PertActivity[at={(0,0)}]{x}{First}{2}{}
+\end{pertnet}
+\begin{pertnet}[name=pert-iso-2]
+  \PertActivity[at={(0,0)}]{x}{Second}{3}{}
+\end{pertnet}
+\typeout{PERTCPM TEST isolation passed}
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput

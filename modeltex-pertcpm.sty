@@ -12,10 +12,15 @@
 %% GENERATED FILE: do not edit; change modeltex-pertcpm.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-pertcpm}[2026/12/19 v0.2.0 PERT/CPM network diagrams with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-pertcpm}[2026/12/20 v0.3.0 PERT/CPM network diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{calc,shapes.geometric}
 \modeltexDefaultRoute{straight}
+\ModelTeXDeclareDiagramKind{pert/aon}{}
+\ModelTeXDeclareDiagramKind{pert/aoa}{}
+\ModelTeXDeclareStyle{pert/activity}{}
+\ModelTeXDeclareStyle{pert/milestone}{}
+\ModelTeXDeclareStyle{pert/event}{}
 \newcount\pc@a \newcount\pc@b \newcount\pc@c \newcount\pc@iter
 \newcount\pc@ecnt \newcount\pc@acnt
 \newif\ifpc@innet \pc@innetfalse
@@ -45,14 +50,21 @@
       \expandafter\def\expandafter#1\expandafter{#1,#2=#3}%
     \fi
   \fi}
+\def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}
 \pgfqkeys{/pertnet}{%
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
-  box style/.store in=\pc@boxstyle}
+  box style/.store in=\pc@boxstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
 \pgfqkeys{/pertaoa}{%
   critical color/.store in=\pc@colour,
   critical fill/.store in=\pc@critfill,
-  event style/.store in=\pc@evstyle}
+  event style/.store in=\pc@evstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
 \def\pc@at{(0,0)}\def\pc@col{}\def\pc@rest{}
 \def\pc@nboxstyle{}\def\pc@showtime{true}\def\pc@timepos{below}
 \pgfqkeys{/pertnet/act}{%
@@ -188,10 +200,16 @@
   \begingroup
   \pc@innettrue
   \gdef\pc@ids{}\gdef\pc@rev{}\gdef\pc@edges{}\gdef\pc@T{0}\global\pc@ecnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
   \pgfqkeys{/pertnet}{#1}%
-  \tikzpicture}%
-  {\pc@finish\endtikzpicture\endgroup}
+  \edef\pc@mtargs{kind=pert/aon%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@finish}\endmodeltexdiagram\endgroup}
 \def\pc@recnode#1#2#3#4#5#6{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
   \modeltexSet{type@#2}{#1}%
   \modeltexSet{k@#2}{\unexpanded{#3}}%
   \modeltexSet{n@#2}{\unexpanded{#4}}%
@@ -222,6 +240,7 @@
   \fi}}
 \newcommand\PertDepends[4][]{%
   \ifpc@innet
+    \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
     \begingroup
     \def\pc@dtype{FS}\def\pc@dlag{0}%
     \def\pc@dfrom{}\def\pc@dto{}\def\pc@droute{}\def\pc@dbend{22}%
@@ -514,15 +533,22 @@
   \begingroup
   \pc@inaoatrue
   \gdef\pc@aids{}\gdef\pc@aedges{}\gdef\pc@T{0}\global\pc@acnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
   \pgfqkeys{/pertaoa}{#1}%
-  \tikzpicture}%
-  {\pc@aoafinish\endtikzpicture\endgroup}
+  \edef\pc@mtargs{kind=pert/aoa%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@aoafinish}\endmodeltexdiagram\endgroup}
 \newcommand\PertEvent[3][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
   \modeltexSet{ak@#2}{\unexpanded{#1}}%
   \def\pc@tmp{#3}%
   \ifx\pc@tmp\@empty\modeltexSet{an@#2}{#2}\else\modeltexSet{an@#2}{\unexpanded{#3}}\fi
   \xdef\pc@aids{\pc@aids#2,}}
 \newcommand\PertArrow[5][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
   \begingroup
   \pc@dummyfalse
   \pgfqkeys{/pertaoa/arr}{#1}%

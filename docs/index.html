@@ -128,6 +128,17 @@
   \PertDepends[type=FF,lag=2,offset=5.5mm]{B}{D}{}
 \end{pertnet}</code></pre>
         <div class="fig"><img src="ex-milestones.png" alt="Project schedule network with milestones, SS and FF lags, and critical path"></div>
+
+        <h3 style="margin-top:32px;">Pure black-and-white (<code>monochrome</code>)</h3>
+        <pre><code>\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-monochrome.png" alt="Pure black-and-white PERT/CPM network with critical path shown by line weight"></div>
       </div>
     </section>
 

@@ -128,6 +128,17 @@
   \PertDepends[type=FF,lag=2,offset=5.5mm]{B}{D}{}
 \end{pertnet}</code></pre>
         <div class="fig"><img src="../ex-milestones.png" alt="Exemplo de cronograma com marcos, esperas SS e FF e caminho crítico"></div>
+
+        <h3 style="margin-top:32px;">Preto e branco puro (<code>monochrome</code>)</h3>
+        <pre><code>\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="../ex-monochrome.png" alt="Rede PERT/CPM estritamente preto e branco com caminho crítico por espessura de traço"></div>
       </div>
     </section>
 
